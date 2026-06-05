@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>澄映家居 量測表單</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:-apple-system,'PingFang TC',sans-serif;background:#F5F3EE;height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+
+/* ── Top Bar ── */
+.topbar{background:#1C1C1E;color:#fff;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;gap:8px}
+.topbar-left .title{font-size:14px;font-weight:600;letter-spacing:.02em}
+.topbar-left .sub{font-size:10px;color:#666;margin-top:1px}
+.topbar-actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.btn{padding:7px 12px;border-radius:18px;border:none;font-size:12px;font-weight:500;cursor:pointer;font-family:inherit;white-space:nowrap}
+.btn-dark{background:#3A3A3C;color:#fff}
+.btn-gold{background:#D4A843;color:#1C1C1E}
+.btn-green{background:#2E7D32;color:#fff}
+.btn-blue{background:#1565C0;color:#fff}
+.btn-outline{background:transparent;border:1px solid #555;color:#ccc}
+
+/* ── Main Layout ── */
+.main{flex:1;display:flex;overflow:hidden}
+.canvas-side{flex:1.3;display:flex;flex-direction:column;background:#FAFAF8;border-right:1px solid #E0DDD6;min-width:0}
+.canvas-header{padding:8px 12px;border-bottom:1px solid #E0DDD6;display:flex;align-items:center;gap:8px;background:#fff;flex-shrink:0}
+.canvas-label{font-size:11px;color:#888;font-weight:500;letter-spacing:.04em}
+.tool-btns{display:flex;gap:5px;margin-left:auto}
+.tool-btn{width:30px;height:30px;border-radius:8px;border:1px solid #E0DDD6;background:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:13px;color:#666}
+.tool-btn.active{background:#1C1C1E;border-color:#1C1C1E;color:#D4A843}
+#sketch-canvas{flex:1;touch-action:none;display:block;width:100%;background:#FFFDF9}
+
+/* ── Form Side ── */
+.form-side{width:240px;display:flex;flex-direction:column;background:#fff;flex-shrink:0}
+.form-top{padding:8px 12px;border-bottom:1px solid #F0EDE6;background:#FAFAF8;flex-shrink:0;display:flex;align-items:center;justify-content:space-between}
+.form-top-title{font-size:10px;color:#888;font-weight:600;letter-spacing:.06em;text-transform:uppercase}
+.items-scroll{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.upload-banner{margin:8px 12px;padding:9px 10px;background:#FBF5E6;border-radius:9px;border:1px solid #EDD88A;cursor:pointer;display:flex;align-items:center;gap:8px;flex-shrink:0}
+.upload-banner input{display:none}
+.upload-icon{font-size:16px;flex-shrink:0}
+.upload-name{font-size:11px;font-weight:500;color:#1C1C1E}
+.upload-hint{font-size:10px;color:#B8891A;margin-top:1px}
+.tpl-ok .upload-hint{color:#2E7D32}
+
+/* ── Item Card ── */
+.item-card{border-bottom:1px solid #F0EDE6}
+.item-header{padding:7px 12px 5px;display:flex;align-items:center;justify-content:space-between;background:#FAFAF8}
+.item-no{font-size:10px;color:#D4A843;font-weight:700;letter-spacing:.08em}
+.item-del{background:none;border:none;color:#ccc;font-size:17px;cursor:pointer;padding:0;line-height:1}
+.item-body{padding:5px 12px 10px}
+.f1{margin-bottom:6px}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-bottom:6px}
+.fl{font-size:9.5px;color:#999;font-weight:500;letter-spacing:.04em;text-transform:uppercase;margin-bottom:3px}
+.fi{width:100%;font-size:13px;padding:5px 7px;border:1px solid #E8E5DE;border-radius:7px;background:#fff;color:#1C1C1E;font-family:inherit;outline:none;-webkit-appearance:none}
+.fi:focus{border-color:#D4A843;background:#FFFDF5}
+.fi::placeholder{color:#C8C4BB;font-size:12px}
+select.fi{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5'%3E%3Cpath d='M0 0l4 5 4-5z' fill='%23aaa'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 6px center;padding-right:20px}
+.area-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-top:1px dashed #EDE9E0;margin-top:3px}
+.area-label{font-size:10px;color:#aaa}
+.area-val{font-size:11px;font-weight:700;color:#D4A843}
+.add-btn{display:block;margin:8px 12px;padding:10px;border:1.5px dashed #D4A843;border-radius:9px;background:transparent;color:#D4A843;font-size:12px;font-weight:500;cursor:pointer;width:calc(100% - 24px);font-family:inherit;text-align:center}
+.empty-hint{padding:20px 12px;text-align:center;color:#C0BCB3;font-size:12px;line-height:1.7}
+
+/* ── Summary Bar ── */
+.summary-bar{background:#1C1C1E;color:#fff;padding:8px 14px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0}
+.sum-left{font-size:11px;color:#666}
+.sum-right{font-size:12px;font-weight:500}
+.sum-right span{color:#D4A843}
+
+/* ── Modal ── */
+.modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;z-index:200}
+.modal-bg.show{display:flex}
+.modal{background:#fff;border-radius:20px 20px 0 0;padding:20px 18px 32px;width:100%}
+.modal-title{font-size:16px;font-weight:600;margin-bottom:2px}
+.modal-sub{font-size:12px;color:#999;margin-bottom:16px}
+.modal-row{display:flex;align-items:center;padding:12px 0;border-bottom:1px solid #F5F2EE;gap:12px}
+.modal-row:last-of-type{border-bottom:none}
+.modal-icon{width:40px;height:40px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.modal-info{flex:1}
+.modal-info-title{font-size:14px;font-weight:500}
+.modal-info-desc{font-size:11px;color:#999;margin-top:2px;line-height:1.4}
+.modal-close{width:100%;padding:13px;background:#F5F3EE;border:none;border-radius:12px;font-size:15px;font-weight:500;color:#1C1C1E;cursor:pointer;margin-top:12px;font-family:inherit}
+
+/* ── Client Info Modal ── */
+.info-modal-bg{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:center;justify-content:center;z-index:300}
+.info-modal-bg.show{display:flex}
+.info-modal{background:#fff;border-radius:16px;padding:20px;width:90%;max-width:360px}
+.info-modal-title{font-size:15px;font-weight:600;margin-bottom:14px}
+.info-field{margin-bottom:10px}
+.info-fi{width:100%;font-size:14px;padding:8px 10px;border:1px solid #E8E5DE;border-radius:8px;font-family:inherit;outline:none}
+.info-fi:focus{border-color:#D4A843}
+.info-actions{display:flex;gap:8px;margin-top:14px}
+.info-actions button{flex:1;padding:10px;border-radius:10px;border:none;font-size:14px;font-weight:500;cursor:pointer;font-family:inherit}
+.info-cancel{background:#F5F3EE;color:#1C1C1E}
+.info-save{background:#D4A843;color:#1C1C1E}
+
+/* ── PDF Print View ── */
+@media screen{.print-view{display:none}}
+@media print{
+  body > *:not(.print-view){display:none!important}
+  .print-view{display:block!important;padding:12mm;font-family:-apple-system,'PingFang TC',sans-serif;font-size:10pt}
+  @page{size:A4;margin:10mm}
+  .pv-header{text-align:center;margin-bottom:8mm;border-bottom:1.5pt solid #000;padding-bottom:4mm}
+  .pv-title{font-size:16pt;font-weight:700}
+  .pv-meta{font-size:9pt;color:#555;margin-top:3mm;display:flex;justify-content:space-between}
+  .pv-client{margin-bottom:6mm;border:1pt solid #ccc;border-radius:4pt;padding:4mm;background:#fafafa}
+  .pv-client-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+  .pv-client-row{font-size:9pt}
+  .pv-client-label{color:#888;margin-right:2mm}
+  .pv-client-val{font-weight:500}
+  .pv-section-title{font-size:11pt;font-weight:700;margin:5mm 0 3mm;border-left:3pt solid #D4A843;padding-left:3mm}
+  .pv-table{width:100%;border-collapse:collapse;font-size:8pt}
+  .pv-table th{background:#1C1C1E;color:#fff;padding:3mm 2mm;text-align:left;font-weight:500;font-size:7.5pt}
+  .pv-table td{padding:2.5mm 2mm;border-bottom:0.5pt solid #ddd;vertical-align:top}
+  .pv-table tr:nth-child(even) td{background:#fafafa}
+  .pv-area{color:#B8891A;font-weight:600}
+  .pv-sketch-box{border:1pt dashed #ccc;border-radius:4pt;padding:4mm;min-height:50mm;margin-top:5mm;text-align:center}
+  .pv-sketch-title{font-size:9pt;color:#888;margin-bottom:2mm}
+  .pv-sketch-hint{font-size:8pt;color:#bbb}
+  .pv-canvas-img{max-width:100%;max-height:120mm;margin-top:3mm}
+  .pv-footer{margin-top:8mm;border-top:0.5pt solid #ccc;padding-top:3mm;display:flex;justify-content:space-between;font-size:8pt;color:#888}
+}
+</style>
+</head>
+<body>
+
+<!-- Top Bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="title">澄映家居 量測表單</div>
+    <div class="sub" id="client-display">點此設定客戶資訊</div>
+  </div>
+  <div class="topbar-actions">
+    <button class="btn btn-outline" onclick="openInfoModal()">客戶</button>
+    <button class="btn btn-dark" onclick="saveDraft()">💾 草稿</button>
+    <button class="btn btn-dark" onclick="document.getElementById('load-file').click()">📂 載入</button>
+    <input type="file" id="load-file" accept=".json" style="display:none" onchange="loadDraft(this)">
+    <button class="btn btn-gold" onclick="openExportModal()">產生報表 ▾</button>
+  </div>
+</div>
+
+<!-- Main -->
+<div class="main">
+  <!-- 左側畫布 -->
+  <div class="canvas-side">
+    <div class="canvas-header">
+      <span class="canvas-label">手繪示意圖（Apple Pencil）</span>
+      <div class="tool-btns">
+        <button class="tool-btn active" id="btn-pen" onclick="setTool('pen')" title="畫筆">✏️</button>
+        <button class="tool-btn" id="btn-eraser" onclick="setTool('eraser')" title="橡皮擦">⬜</button>
+        <button class="tool-btn" onclick="clearCanvas()" title="清除" style="font-size:11px">清除</button>
+      </div>
+    </div>
+    <canvas id="sketch-canvas"></canvas>
+  </div>
+
+  <!-- 右側表單 -->
+  <div class="form-side">
+    <div class="form-top">
+      <span class="form-top-title">量測資料</span>
+      <span style="font-size:9px;color:#C0BCB3">Apple Pencil Scribble</span>
+    </div>
+    <div class="items-scroll">
+      <div class="upload-banner" id="upload-banner" onclick="document.getElementById('tpl-file').click()">
+        <input type="file" id="tpl-file" accept=".xlsx" onchange="loadTemplate(this)">
+        <div class="upload-icon">📄</div>
+        <div>
+          <div class="upload-name" id="tpl-name">上傳 Excel 模板（一次即可）</div>
+          <div class="upload-hint" id="tpl-hint">選擇您的報價單 .xlsx</div>
+        </div>
+      </div>
+      <div id="items-list"></div>
+      <button class="add-btn" onclick="addItem()">＋ 新增空間</button>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Bar -->
+<div class="summary-bar">
+  <span class="sum-left" id="sum-count">共 0 個空間</span>
+  <span class="sum-right">總才積 <span id="sum-area">0.00</span> 才</span>
+</div>
+
+<!-- 客戶資訊 Modal -->
+<div class="info-modal-bg" id="info-modal-bg">
+  <div class="info-modal">
+    <div class="info-modal-title">客戶 / 案件資訊</div>
+    <div class="info-field"><div class="fl">客戶案名</div><input class="info-fi" id="inf-client" placeholder="例：王先生-信義路案"></div>
+    <div class="info-field"><div class="fl">聯絡人</div><input class="info-fi" id="inf-contact" placeholder="姓名"></div>
+    <div class="info-field"><div class="fl">聯絡電話</div><input class="info-fi" id="inf-phone" placeholder="0900-000-000" type="tel"></div>
+    <div class="info-field"><div class="fl">安裝地址</div><input class="info-fi" id="inf-addr" placeholder="地址"></div>
+    <div class="info-field"><div class="fl">預計安裝日</div><input class="info-fi" id="inf-date" type="date"></div>
+    <div class="info-actions">
+      <button class="info-cancel" onclick="closeInfoModal()">取消</button>
+      <button class="info-save" onclick="saveClientInfo()">儲存</button>
+    </div>
+  </div>
+</div>
+
+<!-- 產生報表 Modal -->
+<div class="modal-bg" id="export-modal" onclick="if(event.target===this)closeExportModal()">
+  <div class="modal">
+    <div class="modal-title">產生報表</div>
+    <div class="modal-sub" id="export-sub">選擇輸出方式</div>
+
+    <div class="modal-row">
+      <div class="modal-icon" style="background:#FBF5E6">📄</div>
+      <div class="modal-info">
+        <div class="modal-info-title">下載 PDF（存入 GoodNotes）</div>
+        <div class="modal-info-desc">完整量測資料表，匯入 GoodNotes<br>加上手繪圖與現場照片分類存檔</div>
+      </div>
+      <button class="btn btn-gold" onclick="exportPDF()">PDF</button>
+    </div>
+
+    <div class="modal-row">
+      <div class="modal-icon" style="background:#E8F5E0">📊</div>
+      <div class="modal-info">
+        <div class="modal-info-title">下載填好的 Excel 報價單</div>
+        <div class="modal-info-desc">資料填入 B~P 欄，才積公式自動計算<br>下載後在 Windows Excel 繼續編輯</div>
+      </div>
+      <button class="btn btn-green" onclick="exportExcel()">Excel</button>
+    </div>
+
+    <div class="modal-row">
+      <div class="modal-icon" style="background:#E3F2FD">💾</div>
+      <div class="modal-info">
+        <div class="modal-info-title">儲存草稿（下次繼續編輯）</div>
+        <div class="modal-info-desc">儲存所有資料為 .json 檔案<br>下次載入即可繼續填寫</div>
+      </div>
+      <button class="btn btn-blue" onclick="saveDraft();closeExportModal()">草稿</button>
+    </div>
+
+    <div class="modal-row">
+      <div class="modal-icon" style="background:#F3E5F5">📋</div>
+      <div class="modal-info">
+        <div class="modal-info-title">複製資料（貼到試算表）</div>
+        <div class="modal-info-desc">Tab 分隔格式，可直接貼入任何試算表</div>
+      </div>
+      <button class="btn btn-dark" onclick="copyData()">複製</button>
+    </div>
+
+    <button class="modal-close" onclick="closeExportModal()">取消</button>
+  </div>
+</div>
+
+<!-- PDF 列印區（隱藏，列印時顯示） -->
+<div class="print-view" id="print-view"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script>
+// ═══════════════════════════════════════
+// 畫布
+// ═══════════════════════════════════════
+const canvas = document.getElementById('sketch-canvas');
+const ctx = canvas.getContext('2d');
+let drawing=false, tool='pen', lx=0, ly=0;
+
+function resizeCanvas(){
+  const d=ctx.getImageData(0,0,canvas.width,canvas.height);
+  canvas.width=canvas.offsetWidth; canvas.height=canvas.offsetHeight;
+  ctx.putImageData(d,0,0); ctx.lineCap='round'; ctx.lineJoin='round';
+}
+resizeCanvas(); window.addEventListener('resize',resizeCanvas);
+
+function setTool(t){
+  tool=t;
+  document.getElementById('btn-pen').classList.toggle('active',t==='pen');
+  document.getElementById('btn-eraser').classList.toggle('active',t==='eraser');
+}
+function clearCanvas(){ ctx.clearRect(0,0,canvas.width,canvas.height); }
+function getPos(e){ const r=canvas.getBoundingClientRect(),s=e.touches?e.touches[0]:e; return {x:s.clientX-r.left,y:s.clientY-r.top}; }
+function startDraw(e){ e.preventDefault(); drawing=true; const p=getPos(e); lx=p.x; ly=p.y; }
+function doDraw(e){
+  if(!drawing) return; e.preventDefault(); const p=getPos(e);
+  ctx.beginPath();
+  if(tool==='eraser'){ ctx.globalCompositeOperation='destination-out'; ctx.lineWidth=22; }
+  else { ctx.globalCompositeOperation='source-over'; ctx.lineWidth=1.6; ctx.strokeStyle='#1C1C1E'; }
+  ctx.moveTo(lx,ly); ctx.lineTo(p.x,p.y); ctx.stroke(); lx=p.x; ly=p.y;
+}
+function endDraw(){ drawing=false; }
+canvas.addEventListener('mousedown',startDraw);
+canvas.addEventListener('mousemove',doDraw);
+canvas.addEventListener('mouseup',endDraw);
+canvas.addEventListener('touchstart',startDraw,{passive:false});
+canvas.addEventListener('touchmove',doDraw,{passive:false});
+canvas.addEventListener('touchend',endDraw);
+
+// ═══════════════════════════════════════
+// 資料
+// ═══════════════════════════════════════
+let items=[], tplData=null, cnt=0;
+let clientInfo={client:'',contact:'',phone:'',addr:'',date:''};
+
+const COLS={room:'B',material:'D',width:'E',height:'F',style:'G',struct:'H',doorNote:'I',track:'J',color:'K',hinge:'L',louvre:'M',rod:'N',mount:'O',qty:'P'};
+const START_ROW=11;
+
+function calcArea(w,h,q){ const v=((+w||0)*(+h||0)/1e6*10.89*(+q||1)); return v>0?v.toFixed(2):'0.00'; }
+
+function updateSummary(){
+  const total=items.reduce((s,it)=>s+parseFloat(calcArea(it.width,it.height,it.qty)),0);
+  document.getElementById('sum-count').textContent=`共 ${items.length} 個空間`;
+  document.getElementById('sum-area').textContent=total.toFixed(2);
+}
+
+function addItem(){
+  cnt++;
+  items.push({id:cnt,room:'',material:'桐木',width:'',height:'',style:'框型對開',struct:'',doorNote:'',track:'',color:'',hinge:'',louvre:'63mm',rod:'中間',mount:'外裝',qty:'1'});
+  render();
+}
+function removeItem(i){ if(confirm('確定刪除這個空間？')){ items.splice(i,1); render(); } }
+
+function render(){
+  const list=document.getElementById('items-list');
+  if(!items.length){ list.innerHTML='<div class="empty-hint">點下方「＋ 新增空間」<br>開始填寫量測資料<br><br>Apple Pencil 可直接<br>手寫到各欄位</div>'; updateSummary(); return; }
+  list.innerHTML=items.map((it,i)=>`
+<div class="item-card">
+  <div class="item-header">
+    <span class="item-no">ITEM ${i+1} ${it.room?'— '+it.room:''}</span>
+    <button class="item-del" onclick="removeItem(${i})">×</button>
+  </div>
+  <div class="item-body">
+    <div class="f1"><div class="fl">空間（B欄）</div>
+      <input class="fi" value="${it.room}" placeholder="例：客廳" oninput="items[${i}].room=this.value;render()"></div>
+    <div class="f2">
+      <div><div class="fl">材質（D欄）</div>
+        <select class="fi" onchange="items[${i}].material=this.value">
+          ${['桐木','椴木','松木','防水PVC','蛇形布簾','三摺紗簾'].map(o=>`<option ${it.material===o?'selected':''}>${o}</option>`).join('')}
+        </select></div>
+      <div><div class="fl">型式（G欄）</div>
+        <select class="fi" onchange="items[${i}].style=this.value">
+          ${['框型對開','框型單開','軌道推拉','軌道移門','輕濾光'].map(o=>`<option ${it.style===o?'selected':''}>${o}</option>`).join('')}
+        </select></div>
+    </div>
+    <div class="f2">
+      <div><div class="fl">寬度mm（E欄）</div>
+        <input class="fi" type="number" value="${it.width}" placeholder="2488" oninput="items[${i}].width=this.value;updateSummary()"></div>
+      <div><div class="fl">高度mm（F欄）</div>
+        <input class="fi" type="number" value="${it.height}" placeholder="2385" oninput="items[${i}].height=this.value;updateSummary()"></div>
+    </div>
+    <div class="f2">
+      <div><div class="fl">結構（H欄）</div>
+        <input class="fi" value="${it.struct}" placeholder="LR / LRTLR" oninput="items[${i}].struct=this.value"></div>
+      <div><div class="fl">門片說明（I欄）</div>
+        <input class="fi" value="${it.doorNote}" placeholder="例：依素框分2扇" oninput="items[${i}].doorNote=this.value"></div>
+    </div>
+    <div class="f1"><div class="fl">軌道型式（J欄）</div>
+      <input class="fi" value="${it.track}" placeholder="例：M型外露式下軌道" oninput="items[${i}].track=this.value"></div>
+    <div class="f2">
+      <div><div class="fl">顏色（K欄）</div>
+        <input class="fi" value="${it.color}" placeholder="101 Pure white" oninput="items[${i}].color=this.value"></div>
+      <div><div class="fl">絞鏈五金（L欄）</div>
+        <input class="fi" value="${it.hinge}" placeholder="101 Pure white" oninput="items[${i}].hinge=this.value"></div>
+    </div>
+    <div class="f2">
+      <div><div class="fl">葉片尺寸（M欄）</div>
+        <select class="fi" onchange="items[${i}].louvre=this.value">
+          ${['63mm','63.5mm','76.2mm','89mm','114mm'].map(o=>`<option ${it.louvre===o?'selected':''}>${o}</option>`).join('')}
+        </select></div>
+      <div><div class="fl">拉桿位置（N欄）</div>
+        <select class="fi" onchange="items[${i}].rod=this.value">
+          ${['中間','有拉桿','拉桿隱形','左側','右側'].map(o=>`<option ${it.rod===o?'selected':''}>${o}</option>`).join('')}
+        </select></div>
+    </div>
+    <div class="f2">
+      <div><div class="fl">安裝方式（O欄）</div>
+        <select class="fi" onchange="items[${i}].mount=this.value">
+          <option ${it.mount==='外裝'?'selected':''}>外裝</option>
+          <option ${it.mount==='內裝'?'selected':''}>內裝</option>
+        </select></div>
+      <div><div class="fl">數量（P欄）</div>
+        <input class="fi" type="number" value="${it.qty}" min="1" oninput="items[${i}].qty=this.value;updateSummary()"></div>
+    </div>
+    ${it.width&&it.height?`<div class="area-row"><span class="area-label">預估才積</span><span class="area-val">${calcArea(it.width,it.height,it.qty)} 才</span></div>`:''}
+  </div>
+</div>`).join('');
+  updateSummary();
+}
+
+// ═══════════════════════════════════════
+// 客戶資訊
+// ═══════════════════════════════════════
+function openInfoModal(){
+  document.getElementById('inf-client').value=clientInfo.client;
+  document.getElementById('inf-contact').value=clientInfo.contact;
+  document.getElementById('inf-phone').value=clientInfo.phone;
+  document.getElementById('inf-addr').value=clientInfo.addr;
+  document.getElementById('inf-date').value=clientInfo.date;
+  document.getElementById('info-modal-bg').classList.add('show');
+}
+function closeInfoModal(){ document.getElementById('info-modal-bg').classList.remove('show'); }
+function saveClientInfo(){
+  clientInfo={
+    client:document.getElementById('inf-client').value,
+    contact:document.getElementById('inf-contact').value,
+    phone:document.getElementById('inf-phone').value,
+    addr:document.getElementById('inf-addr').value,
+    date:document.getElementById('inf-date').value
+  };
+  document.getElementById('client-display').textContent=clientInfo.client||'點此設定客戶資訊';
+  closeInfoModal();
+}
+
+// ═══════════════════════════════════════
+// 模板上傳
+// ═══════════════════════════════════════
+function loadTemplate(input){
+  const file=input.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    tplData=e.target.result;
+    document.getElementById('tpl-name').textContent='✓ '+file.name;
+    document.getElementById('tpl-hint').textContent='模板已載入，可產生 Excel';
+    document.getElementById('upload-banner').classList.add('tpl-ok');
+  };
+  r.readAsArrayBuffer(file);
+}
+
+// ═══════════════════════════════════════
+// 草稿儲存 / 載入
+// ═══════════════════════════════════════
+function saveDraft(){
+  if(!items.length){ alert('尚未填寫任何資料！'); return; }
+  const data=JSON.stringify({clientInfo,items,cnt,savedAt:new Date().toISOString()},null,2);
+  const blob=new Blob([data],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  const name=clientInfo.client||'量測表單';
+  a.download=`${name}_草稿.json`;
+  a.click();
+}
+function loadDraft(input){
+  const file=input.files[0]; if(!file) return;
+  const r=new FileReader();
+  r.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      items=data.items||[]; cnt=data.cnt||items.length;
+      clientInfo=data.clientInfo||{client:'',contact:'',phone:'',addr:'',date:''};
+      document.getElementById('client-display').textContent=clientInfo.client||'點此設定客戶資訊';
+      render();
+      alert(`草稿「${clientInfo.client||file.name}」載入成功！`);
+    }catch(e){ alert('載入失敗，請確認是正確的草稿檔案'); }
+  };
+  r.readAsText(file);
+  input.value='';
+}
+
+// ═══════════════════════════════════════
+// 產生 PDF（列印）
+// ═══════════════════════════════════════
+function exportPDF(){
+  const canvasImg=canvas.toDataURL('image/png');
+  const today=new Date().toLocaleDateString('zh-TW');
+  const totalArea=items.reduce((s,it)=>s+parseFloat(calcArea(it.width,it.height,it.qty)),0);
+
+  const rows=items.map((it,i)=>`
+    <tr>
+      <td style="font-weight:600">${i+1}</td>
+      <td>${it.room}</td>
+      <td>${it.material}</td>
+      <td>${it.width}</td>
+      <td>${it.height}</td>
+      <td>${it.style}</td>
+      <td>${it.struct}</td>
+      <td>${it.doorNote}</td>
+      <td>${it.track}</td>
+      <td>${it.color}</td>
+      <td>${it.hinge}</td>
+      <td>${it.louvre}</td>
+      <td>${it.rod}</td>
+      <td>${it.mount}</td>
+      <td>${it.qty}</td>
+      <td class="pv-area">${calcArea(it.width,it.height,it.qty)}</td>
+    </tr>`).join('');
+
+  document.getElementById('print-view').innerHTML=`
+    <div class="pv-header">
+      <div class="pv-title">澄映家居 量測記錄表</div>
+      <div class="pv-meta"><span>客戶案名：${clientInfo.client||'—'}</span><span>日期：${today}</span></div>
+    </div>
+    ${clientInfo.contact||clientInfo.phone||clientInfo.addr?`
+    <div class="pv-client">
+      <div class="pv-client-grid">
+        ${clientInfo.contact?`<div class="pv-client-row"><span class="pv-client-label">聯絡人</span><span class="pv-client-val">${clientInfo.contact}</span></div>`:''}
+        ${clientInfo.phone?`<div class="pv-client-row"><span class="pv-client-label">電話</span><span class="pv-client-val">${clientInfo.phone}</span></div>`:''}
+        ${clientInfo.addr?`<div class="pv-client-row" style="grid-column:1/-1"><span class="pv-client-label">地址</span><span class="pv-client-val">${clientInfo.addr}</span></div>`:''}
+        ${clientInfo.date?`<div class="pv-client-row"><span class="pv-client-label">預計安裝</span><span class="pv-client-val">${clientInfo.date}</span></div>`:''}
+      </div>
+    </div>`:''}
+    <div class="pv-section-title">量測資料（共 ${items.length} 個空間）</div>
+    <table class="pv-table">
+      <thead>
+        <tr>
+          <th>No</th><th>空間</th><th>材質</th><th>寬(mm)</th><th>高(mm)</th>
+          <th>型式</th><th>結構</th><th>門片說明</th><th>軌道型式</th>
+          <th>顏色</th><th>絞鏈</th><th>葉片</th><th>拉桿</th><th>安裝</th><th>數量</th><th>才積</th>
+        </tr>
+      </thead>
+      <tbody>${rows}</tbody>
+      <tfoot>
+        <tr><td colspan="15" style="text-align:right;font-weight:600;padding-top:3mm">總才積</td>
+        <td class="pv-area" style="font-size:10pt">${totalArea.toFixed(2)}</td></tr>
+      </tfoot>
+    </table>
+    <div class="pv-sketch-box">
+      <div class="pv-sketch-title">手繪示意圖</div>
+      <img class="pv-canvas-img" src="${canvasImg}">
+      <div class="pv-sketch-hint">（可在 GoodNotes 匯入後繼續加上現場照片與標註）</div>
+    </div>
+    <div class="pv-footer">
+      <span>澄映家居</span>
+      <span>此表單由量測 App 產生 · ${today}</span>
+    </div>`;
+
+  setTimeout(()=>window.print(), 200);
+  closeExportModal();
+}
+
+// ═══════════════════════════════════════
+// 產生 Excel
+// ═══════════════════════════════════════
+function exportExcel(){
+  if(!tplData){ alert('請先上傳 Excel 模板！'); return; }
+  if(!items.length){ alert('請先新增量測資料！'); return; }
+  const wb=XLSX.read(tplData,{type:'array',cellStyles:true});
+  const ws=wb.Sheets[wb.SheetNames[0]];
+
+  // 填客戶資訊到第2列
+  if(clientInfo.client){
+    const c2=ws['C2']||{}; c2.v=clientInfo.client; c2.t='s'; ws['C2']=c2;
+  }
+  if(clientInfo.date){
+    const d=ws['J2']||{}; d.v=clientInfo.date; d.t='s'; ws['J2']=d;
+  }
+
+  items.forEach((it,i)=>{
+    const row=START_ROW+i;
+    const set=(col,val)=>{
+      const addr=col+row, cell=ws[addr]||{};
+      cell.v=val; cell.w=String(val);
+      cell.t=typeof val==='number'?'n':'s';
+      ws[addr]=cell;
+    };
+    set(COLS.room,it.room);
+    set(COLS.material,it.material);
+    set(COLS.width,parseFloat(it.width)||0);
+    set(COLS.height,parseFloat(it.height)||0);
+    set(COLS.style,it.style);
+    set(COLS.struct,it.struct);
+    set(COLS.doorNote,it.doorNote);
+    set(COLS.track,it.track);
+    set(COLS.color,it.color);
+    set(COLS.hinge,it.hinge);
+    set(COLS.louvre,it.louvre);
+    set(COLS.rod,it.rod);
+    set(COLS.mount,it.mount);
+    set(COLS.qty,parseFloat(it.qty)||1);
+  });
+
+  const name=clientInfo.client||'報價單';
+  const date=new Date().toLocaleDateString('zh-TW').replace(/\//g,'-');
+  XLSX.writeFile(wb,`${name}_${date}.xlsx`);
+  closeExportModal();
+}
+
+// ═══════════════════════════════════════
+// 複製資料
+// ═══════════════════════════════════════
+function copyData(){
+  if(!items.length){ alert('請先新增量測資料！'); return; }
+  const hdr='空間\t材質\t寬度\t高度\t型式\t結構\t門片說明\t軌道型式\t顏色\t絞鏈五金\t葉片尺寸\t拉桿位置\t安裝方式\t數量';
+  const rows=items.map(it=>[it.room,it.material,it.width,it.height,it.style,it.struct,it.doorNote,it.track,it.color,it.hinge,it.louvre,it.rod,it.mount,it.qty].join('\t'));
+  navigator.clipboard.writeText([hdr,...rows].join('\n'))
+    .then(()=>{ alert('已複製！直接貼到 Excel 或 Google Sheets'); closeExportModal(); })
+    .catch(()=>alert('複製失敗'));
+}
+
+// ═══════════════════════════════════════
+// Modal
+// ═══════════════════════════════════════
+function openExportModal(){
+  const sub=tplData?`模板：${document.getElementById('tpl-name').textContent.replace('✓ ','')}` : '⚠️ 尚未上傳模板（Excel 功能需要模板）';
+  document.getElementById('export-sub').textContent=sub;
+  document.getElementById('export-modal').classList.add('show');
+}
+function closeExportModal(){ document.getElementById('export-modal').classList.remove('show'); }
+
+render();
+</script>
+</body>
+</html>
